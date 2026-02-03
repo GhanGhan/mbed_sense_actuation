@@ -5,7 +5,8 @@
 #include <I2C.h>
 
 // SHT20 address
-static constexpr int SHT20_ADDRESS          = 0x40; //0b1000000;
+static constexpr int SHT20_ADDRESS_7B        = 0x40; //0b1000000;
+static constexpr int SHT20_ADDRESS_8B        = 0x40 << 1;
 
 // Data Processing Contants
 static constexpr int RH_OFFSET = -6;
