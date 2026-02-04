@@ -4,6 +4,7 @@
 #include <mbed.h>
 #include <I2C.h>
 
+namespace SHT{
 // SHT20 address
 static constexpr int SHT20_ADDRESS_7B        = 0x40; //0b1000000;
 static constexpr int SHT20_ADDRESS_8B        = 0x40 << 1;
@@ -49,6 +50,10 @@ float writeResolution(int set);
 
 bool softReset();
 bool disableOTP();
+
+int write(mbed::I2C &i2c, const char* data, int length);
+int read(mbed::I2C &i2c, char command, char* data, int length);
+}
     
     
 

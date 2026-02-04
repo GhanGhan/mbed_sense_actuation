@@ -1,5 +1,5 @@
-#include "mbed.h"
-
+#include <mbed.h>
+#include "my_drivers/SHT20.hpp"
 // main() runs in its own thread in the OS
 int main()
 {
@@ -30,6 +30,12 @@ int main()
         
         ThisThread::sleep_for(100ms);
 
+        //
+        mbed::I2C i2c_handle(I2C_SDA, I2C_SCL);
+
+        char data[2] = {0, 0};
+        char cmd = SHT::TRIG_T_MEAS_HOLD;
+        SHT::read(i2c_handle, SHT::TRIG_T_MEAS_HOLD, data, 2);
 
     }
 }
