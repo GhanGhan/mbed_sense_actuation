@@ -11,15 +11,15 @@ static constexpr int SHT20_ADDRESS_8B        = 0x40 << 1;
 
 // Data Processing Contants
 static constexpr int RH_OFFSET = -6;
-static constexpr float RH_MULTIPLIER = 175.72;
+static constexpr int RH_MULTIPLIER = 125;
 
 static constexpr float T_OFFSET = -46.85;
-static constexpr int T_MULTIPLIER = 125;
+static constexpr float T_MULTIPLIER = 175.72;
     
-static constexpr int SCALE_RIGHT_SHIFT = 16;       // For division by 2^16
+static constexpr float VALUE_NORMALIZER = 65536.0f;       // For division by 2^16
 
 // BitMask
-static constexpr int PRE_CALC_CLEAR = 0xFC;        // Last two bits of LSB must be set to '0' before
+static constexpr int PRE_CALC_CLEAR = 0xFFFC;        // Last two bits of LSB must be set to '0' before
                                                         // calculating physical values
     
 // OPCODES
@@ -53,6 +53,9 @@ bool disableOTP();
 
 int write(mbed::I2C &i2c, const char* data, int length);
 int read(mbed::I2C &i2c, char command, char* data, int length);
+float getTemperature_NoHold(mbed::I2C &i2c, char* data);
+float getRelativeHumidity_NoHold(mbed::I2C &i2c, char* data);
+
 }
     
     
