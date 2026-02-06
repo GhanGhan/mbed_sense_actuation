@@ -51,8 +51,8 @@ float writeResolution(int set);
 bool softReset();
 bool disableOTP();
 
-int write(mbed::I2C &i2c, const char* data, int length);
-int read(mbed::I2C &i2c, char command, char* data, int length);
+int write(mbed::I2C &i2c, const char* data, int num_bytes);
+int read(mbed::I2C &i2c, char command, char* data, int num_bytes);
 float getTemperature_NoHold(mbed::I2C &i2c, char* data);
 float getRelativeHumidity_NoHold(mbed::I2C &i2c, char* data);
 
