@@ -5,6 +5,8 @@
 
 namespace SHT{
 
+    //---------- BASIC I2C FUNCTIONS - WRITE AND READ----------
+
     /**
      * @brief Writes data to the SHT20 sensor over I2C
      * 
@@ -60,6 +62,55 @@ namespace SHT{
 
         return status;
     }
+
+    int readTemperature_Hold(mbed::I2C &i2c, char* data)
+    {
+        // 1. Trigger measurement
+        printf("Trigger Measurment\n");
+        char cmd = TRIG_T_MEAS_NO_HOLD;
+        i2c.write(SHT20_ADDRESS_8B, &cmd, 1, true);
+        wait_us(20);
+        i2c.stop();
+        
+        // 2. Poll until sensor ACKs read
+        int ack;
+        do {
+            i2c.start();
+            ack = i2c.write(SHT20_ADDRESS_8B | 1); // send a "read" command
+            if(ack == 0){ //if NACK was recieved, send a stop bit
+                i2c.stop();
+            }
+            else if (ack == 2) //if Timeout, send a stop bit
+            {
+                i2c.stop();
+            }
+        } while(ack != 1); // while ack is not 'ACK'
+
+        // 3. Read data
+        data[0] = static_cast<char>(i2c.read(1));
+        data[1] = static_cast<char>(i2c.read(0));
+        i2c.stop();
+
+        return 0;
+
+    }
+
+    float getTemperature_Hold(mbed::I2C &i2c, char* data)
+    {
+        readTemperature_Hold(i2c, data);
+        uint16_t LSB = static_cast<int>(data[1]);
+        uint16_t MSB = static_cast<int>(data[0]);
+
+        uint16_t temp = (MSB << 8) | LSB;
+
+
+        temp &= PRE_CALC_CLEAR;
+
+        float T = T_OFFSET + T_MULTIPLIER*(temp/VALUE_NORMALIZER);
+
+        return T;
+    }
+
 
     /**
      * @brief Reads humidity data from the SHT20 sensor in No Hold Master Mode
