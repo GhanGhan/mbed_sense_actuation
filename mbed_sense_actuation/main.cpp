@@ -12,21 +12,21 @@ int main()
         mbed::I2C i2c_handle(I2C_SDA, I2C_SCL);
 
         
-        float temp = SHT::getTemperature_NoHold(i2c_handle, data);
+        float temp = SHT::getTemperature_Hold(i2c_handle, data);
         int whole;
         int fraction;
         fpSplit(temp, &whole, &fraction);
-        printf("The temperature is %d.%02d%cC (No Hold)\n", whole, fraction, 0xB0);
+        printf("The temperature is %d.%02d%cC (Hold)\n", whole, fraction, 0xB0);
 
         
-        float rh = SHT::getRelativeHumidity_NoHold(i2c_handle, data);
+        float rh = SHT::getRelativeHumidity_Hold(i2c_handle, data);
         fpSplit(rh, &whole, &fraction);
         printf("The relative humidity is %d.%02d%%\n", whole, fraction);
         
         
-        float temp2 = SHT::getTemperature_Hold(i2c_handle, data);
+        float temp2 = SHT::getTemperature_NoHold(i2c_handle, data);
         fpSplit(temp2, &whole, &fraction);
-        printf("The temperature is %d.%02d%cC (Hold)\n\n", whole, fraction, 0xB0);
+        printf("The temperature is %d.%02d%cC (No Hold)\n\n", whole, fraction, 0xB0);
         
         ThisThread::sleep_for(100ms);
     }

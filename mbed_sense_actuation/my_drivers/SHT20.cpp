@@ -56,14 +56,14 @@ namespace SHT{
      * 
      * @return Status of the read operation (0 for success, non-zero for error)
      */
-    int readTemperature_NoHold(mbed::I2C &i2c, char* data)
+    int readTemperature_Hold(mbed::I2C &i2c, char* data)
     {
         int status = SHT::read(i2c, SHT::TRIG_T_MEAS_HOLD, data, 2);
 
         return status;
     }
 
-    int readTemperature_Hold(mbed::I2C &i2c, char* data)
+    int readTemperature_NoHold(mbed::I2C &i2c, char* data)
     {
         // 1. Trigger measurement
         printf("Trigger Measurment\n");
@@ -95,9 +95,9 @@ namespace SHT{
 
     }
 
-    float getTemperature_Hold(mbed::I2C &i2c, char* data)
+    float getTemperature_NoHold(mbed::I2C &i2c, char* data)
     {
-        readTemperature_Hold(i2c, data);
+        readTemperature_NoHold(i2c, data);
         uint16_t LSB = static_cast<int>(data[1]);
         uint16_t MSB = static_cast<int>(data[0]);
 
@@ -120,7 +120,7 @@ namespace SHT{
      * 
      * @return Status of the read operation (0 for success, non-zero for error)
      */
-    float readHumidity_NoHold(mbed::I2C &i2c, char* data)
+    float readHumidity_Hold(mbed::I2C &i2c, char* data)
     {
         int status = SHT::read(i2c, SHT::TRIG_RH_MEAS_HOLD, data, 2);
 
@@ -135,9 +135,9 @@ namespace SHT{
      * 
      * @return Calculated temperature in degrees Celsius
      */
-    float getTemperature_NoHold(mbed::I2C &i2c, char* data)
+    float getTemperature_Hold(mbed::I2C &i2c, char* data)
     {
-        readTemperature_NoHold(i2c, data);
+        readTemperature_Hold(i2c, data);
         uint16_t LSB = static_cast<int>(data[1]);
         uint16_t MSB = static_cast<int>(data[0]);
 
@@ -159,9 +159,9 @@ namespace SHT{
      * 
      * @return Calculated relative humidity percentage
      */
-    float getRelativeHumidity_NoHold(mbed::I2C &i2c, char* data)
+    float getRelativeHumidity_Hold(mbed::I2C &i2c, char* data)
     {
-        readHumidity_NoHold(i2c, data);
+        readHumidity_Hold(i2c, data);
         uint16_t LSB = static_cast<int>(data[1]);
         uint16_t MSB = static_cast<int>(data[0]);
 

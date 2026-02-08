@@ -42,10 +42,10 @@ int sensorPoll();
     
 
     
-float readTemperature_Hold();
-float reatHumidity_Hold();
 float readTemperature_NoHold();
-float readHumidity_NoHold();
+float reatHumidity_NoHold();
+float readTemperature_Hold();
+float readHumidity_Hold();
 float writeResolution(int set);
 
 bool softReset();
@@ -53,10 +53,10 @@ bool disableOTP();
 
 int write(mbed::I2C &i2c, const char* data, int num_bytes);
 int read(mbed::I2C &i2c, char command, char* data, int num_bytes);
-float getTemperature_NoHold(mbed::I2C &i2c, char* data);
-float getRelativeHumidity_NoHold(mbed::I2C &i2c, char* data);
-
 float getTemperature_Hold(mbed::I2C &i2c, char* data);
+float getRelativeHumidity_Hold(mbed::I2C &i2c, char* data);
+
+float getTemperature_NoHold(mbed::I2C &i2c, char* data);
 
 }
     
