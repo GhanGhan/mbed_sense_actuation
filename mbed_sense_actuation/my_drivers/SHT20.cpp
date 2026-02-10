@@ -48,8 +48,11 @@ namespace SHT{
         return readStatus;
     }
 
+    //---------- TEMPERATURE READ & CALCULATION FUNCTIONS ----------
+    //---------- Hold Master Mode (functions are blocking until measurement is ready)----------
+
     /**
-     * @brief Reads temperature data from the SHT20 sensor in No Hold Master Mode
+     * @brief Reads temperature data from the SHT20 sensor in Hold Master Mode
      * 
      * @param i2c Reference to the I2C interface
      * @param data Pointer to the buffer where the raw temperature data will be read into
@@ -63,72 +66,8 @@ namespace SHT{
         return status;
     }
 
-    int readTemperature_NoHold(mbed::I2C &i2c, char* data)
-    {
-        // 1. Trigger measurement
-        printf("Trigger Measurment\n");
-        char cmd = TRIG_T_MEAS_NO_HOLD;
-        i2c.write(SHT20_ADDRESS_8B, &cmd, 1, true);
-        wait_us(20);
-        i2c.stop();
-        
-        // 2. Poll until sensor ACKs read
-        int ack;
-        do {
-            i2c.start();
-            ack = i2c.write(SHT20_ADDRESS_8B | 1); // send a "read" command
-            if(ack == 0){ //if NACK was recieved, send a stop bit
-                i2c.stop();
-            }
-            else if (ack == 2) //if Timeout, send a stop bit
-            {
-                i2c.stop();
-            }
-        } while(ack != 1); // while ack is not 'ACK'
-
-        // 3. Read data
-        data[0] = static_cast<char>(i2c.read(1));
-        data[1] = static_cast<char>(i2c.read(0));
-        i2c.stop();
-
-        return 0;
-
-    }
-
-    float getTemperature_NoHold(mbed::I2C &i2c, char* data)
-    {
-        readTemperature_NoHold(i2c, data);
-        uint16_t LSB = static_cast<int>(data[1]);
-        uint16_t MSB = static_cast<int>(data[0]);
-
-        uint16_t temp = (MSB << 8) | LSB;
-
-
-        temp &= PRE_CALC_CLEAR;
-
-        float T = T_OFFSET + T_MULTIPLIER*(temp/VALUE_NORMALIZER);
-
-        return T;
-    }
-
-
     /**
-     * @brief Reads humidity data from the SHT20 sensor in No Hold Master Mode
-     * 
-     * @param i2c Reference to the I2C interface
-     * @param data Pointer to the buffer where the raw humidity data will be read into
-     * 
-     * @return Status of the read operation (0 for success, non-zero for error)
-     */
-    float readHumidity_Hold(mbed::I2C &i2c, char* data)
-    {
-        int status = SHT::read(i2c, SHT::TRIG_RH_MEAS_HOLD, data, 2);
-
-        return status;
-    }
-
-    /**
-     * @brief Converts raw temperature data read from the SHT20 sensor to degrees Celsius
+     * @brief Converts raw temperature data read from the SHT20 sensor to degrees Celsius in Hold Master Mode
      * 
      * @param i2c Reference to the I2C interface
      * @param data Pointer to the buffer where the raw temperature data is stored
@@ -151,8 +90,104 @@ namespace SHT{
         return T;
     }
 
+    //---------- No Hold Master Mode (functions are non-blocking, user must poll until measurement is ready)----------
     /**
-     * @brief Converts raw humidity data read from the SHT20 sensor to relative humidity percentage
+     * @brief Reads temperature data from the SHT20 sensor in No Hold Master Mode
+     * 
+     * @param i2c Reference to the I2C interface
+     * @param data Pointer to the buffer where the raw temperature data will be read into
+     * 
+     * @return Status of the read operation (0 for success, non-zero for error)
+     */
+    int readTemperature_NoHold(mbed::I2C &i2c, char* data)
+    {
+        // 1. Trigger measurement
+
+        char cmd = TRIG_T_MEAS_NO_HOLD;
+        i2c.write(SHT20_ADDRESS_8B, &cmd, 1, true);
+        wait_us(20);
+        i2c.stop();
+
+        // Poll phase
+        int status;
+        do {
+            ThisThread::sleep_for(5ms);
+            status = i2c.read(SHT20_ADDRESS_8B, data, 2);
+        } while (status != 0);
+
+    return 0;
+        /*
+        i2c.stop();
+        
+        // 2. Poll until sensor ACKs read
+        int ack;
+        do {
+            i2c.start();
+            ack = i2c.write(SHT20_ADDRESS_8B | 1); // send a "read" command
+            if(ack == 0){ //if NACK was recieved, send a stop bit
+                i2c.stop();
+            }
+            else if (ack == 2) //if Timeout, send a stop bit
+            {
+                i2c.stop();
+            }
+        } while(ack != 1); // while ack is not 'ACK'
+
+        // 3. Read data
+        data[0] = static_cast<char>(i2c.read(1));
+        data[1] = static_cast<char>(i2c.read(0));
+        i2c.stop();
+
+    */
+        return 0;
+
+    }
+
+    /**
+     * @brief Converts raw temperature data read from the SHT20 sensor to degrees Celsius in No Hold Master Mode
+     * 
+     * @param i2c Reference to the I2C interface
+     * @param data Pointer to the buffer where the raw temperature data is stored
+     * 
+     * @return Calculated temperature in degrees Celsius
+     */
+
+    float getTemperature_NoHold(mbed::I2C &i2c, char* data)
+    {
+        readTemperature_NoHold(i2c, data);
+        uint16_t LSB = static_cast<int>(data[1]);
+        uint16_t MSB = static_cast<int>(data[0]);
+
+        uint16_t temp = (MSB << 8) | LSB;
+
+
+        temp &= PRE_CALC_CLEAR;
+
+        float T = T_OFFSET + T_MULTIPLIER*(temp/VALUE_NORMALIZER);
+
+        return T;
+    }
+
+    //---------- HUMIDITY READ & CALCULATION FUNCTIONS ----------
+    //---------- Hold Master Mode (functions are blocking until measurement is ready)----------
+
+    /**
+     * @brief Reads humidity data from the SHT20 sensor in  Hold Master Mode
+     * 
+     * @param i2c Reference to the I2C interface
+     * @param data Pointer to the buffer where the raw humidity data will be read into
+     * 
+     * @return Status of the read operation (0 for success, non-zero for error)
+     */
+    float readHumidity_Hold(mbed::I2C &i2c, char* data)
+    {
+        int status = SHT::read(i2c, SHT::TRIG_RH_MEAS_HOLD, data, 2);
+
+        return status;
+    }
+
+    /**
+     * @brief Converts raw humidity data read from the SHT20 sensor to relative humidity percentage in Hold Master Mode
      * 
      * @param i2c Reference to the I2C interface
      * @param data Pointer to the buffer where the raw humidity data is stored
@@ -168,6 +203,82 @@ namespace SHT{
         uint16_t rh = (MSB << 8) | LSB;
 
 
+        rh &= PRE_CALC_CLEAR;
+
+        float RHF = RH_OFFSET + RH_MULTIPLIER*(rh/VALUE_NORMALIZER);
+
+        return RHF;
+    }
+
+    //---------- No Hold Master Mode (functions are non-blocking, user must poll until measurement is ready)----------
+    /**
+     * @brief Reads humidity data from the SHT20 sensor in No Hold Master Mode
+     * 
+     * @param i2c Reference to the I2C interface
+     * @param data Pointer to the buffer where the raw humidity data will be read into
+     * 
+     * @return Status of the read operation (0 for success, non-zero for error)
+     */
+    float readHumidity_NoHold(mbed::I2C &i2c, char* data)
+    {
+        // 1. Trigger measurement
+
+        char cmd = TRIG_RH_MEAS_NO_HOLD;
+        int work = i2c.write(SHT20_ADDRESS_8B, &cmd, 1, true);
+        wait_us(20);
+        i2c.stop();
+        // Poll phase
+        int status;
+        do {
+            ThisThread::sleep_for(5ms);
+            status = i2c.read(SHT20_ADDRESS_8B, data, 2);
+        } while (status != 0);
+
+        return 0;
+
+        /*
+        i2c.stop();
+
+        // 2. Poll until sensor ACKs read
+        int ack;
+        do {
+            i2c.start();
+            ack = i2c.write(SHT20_ADDRESS_8B | 1); // send a "read" command
+            if(ack == 0){ //if NACK was recieved, send a stop bit
+                i2c.stop();
+            }
+            else if (ack == 2) //if Timeout, send a stop bit
+            {
+                i2c.stop();
+            }
+        } while(ack != 1); // while ack is not 'ACK'
+
+        // 3. Read data
+        data[0] = static_cast<char>(i2c.read(1));
+        data[1] = static_cast<char>(i2c.read(0));
+        i2c.stop();
+
+        return 0;
+        */
+
+    }
+
+    /**
+     * @brief Converts raw humidity data read from the SHT20 sensor to relative humidity percentage in No Hold Master Mode
+     * 
+     * @param i2c Reference to the I2C interface
+     * @param data Pointer to the buffer where the raw humidity data is stored
+     * 
+     * @return Calculated relative humidity percentage
+     */
+    float getRelativeHumidity_NoHold(mbed::I2C &i2c, char* data)
+    {
+
+        readHumidity_NoHold(i2c, data);
+        uint16_t LSB = static_cast<int>(data[1]);
+        uint16_t MSB = static_cast<int>(data[0]);
+
+        uint16_t rh = (MSB << 8) | LSB;
         rh &= PRE_CALC_CLEAR;
 
         float RHF = RH_OFFSET + RH_MULTIPLIER*(rh/VALUE_NORMALIZER);

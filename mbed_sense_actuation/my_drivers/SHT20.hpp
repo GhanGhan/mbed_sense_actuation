@@ -57,6 +57,7 @@ float getTemperature_Hold(mbed::I2C &i2c, char* data);
 float getRelativeHumidity_Hold(mbed::I2C &i2c, char* data);
 
 float getTemperature_NoHold(mbed::I2C &i2c, char* data);
+float getRelativeHumidity_NoHold(mbed::I2C &i2c, char* data);
 
 }
     
