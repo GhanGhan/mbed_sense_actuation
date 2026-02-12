@@ -309,4 +309,19 @@ namespace SHT{
         write(i2c, data, 2);
     }
 
+    bool batterLevel(mbed::I2C &i2c) {
+        char settings;
+        readUserSettings(i2c, &settings);
+
+        int level = SHT::BATTERY_LEVEL_MASK & settings;
+
+        if(level) {
+            return true; //battery is at end of life
+        }
+        else {
+            return false; //battery still has life left
+        }
+
+    }
+
 }

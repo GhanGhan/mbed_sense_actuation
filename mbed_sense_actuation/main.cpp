@@ -47,6 +47,13 @@ int main()
         printf("The current user settings: %X \n", static_cast<uint8_t>(settings));
         SHT::softReset(i2c_handle);
 
+        //Battery at end of life
+        bool life = SHT::batterLevel(i2c_handle);
+        if(life)
+            printf("Battery is below 2.5V\n");
+        else
+            printf("Battery is above 2.5V\n");
+
     }
 }
 

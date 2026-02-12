@@ -33,6 +33,7 @@ static constexpr int SOFT_RESET             = 0xFE; //0b11111110;
 
 // USER SETTING MASKS
 static constexpr int CHANGE_RESOLUTION_MASK = 0X81;
+static constexpr int BATTERY_LEVEL_MASK = 0X40;
    
 
 enum Resolution_Pairs {MODE0, MODE1, MODE2, MODE3};
@@ -63,6 +64,8 @@ float getTemperature_NoHold(mbed::I2C &i2c, char* data);
 float getRelativeHumidity_NoHold(mbed::I2C &i2c, char* data);
 
 void readUserSettings(mbed::I2C &i2c, char * settings);
+
+bool batterLevel(mbed::I2C &i2c);
 
 }
     
