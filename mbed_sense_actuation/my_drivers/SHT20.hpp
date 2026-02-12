@@ -30,6 +30,9 @@ static constexpr int TRIG_RH_MEAS_NO_HOLD   = 0xF5; //0b11110101;
 static constexpr int WRITE_USER_REG         = 0xE6; //0b11100110;
 static constexpr int READ_USER_REG          = 0xE7; //0b11100111;
 static constexpr int SOFT_RESET             = 0xFE; //0b11111110;
+
+// USER SETTING MASKS
+static constexpr int CHANGE_RESOLUTION_MASK = 0X81;
    
 
 enum Resolution_Pairs {MODE0, MODE1, MODE2, MODE3};
@@ -46,9 +49,9 @@ float readTemperature_NoHold();
 float reatHumidity_NoHold();
 float readTemperature_Hold();
 float readHumidity_Hold();
-float writeResolution(int set);
+void writeResolution(mbed::I2C &i2c, int set);
 
-bool softReset();
+void softReset(mbed::I2C &i2c);
 bool disableOTP();
 
 int write(mbed::I2C &i2c, const char* data, int num_bytes);
@@ -58,6 +61,8 @@ float getRelativeHumidity_Hold(mbed::I2C &i2c, char* data);
 
 float getTemperature_NoHold(mbed::I2C &i2c, char* data);
 float getRelativeHumidity_NoHold(mbed::I2C &i2c, char* data);
+
+void readUserSettings(mbed::I2C &i2c, char * settings);
 
 }
     

@@ -234,4 +234,79 @@ namespace SHT{
 
         return RHF;
     }
+
+///------------------------------------------------------------------------------
+
+    /**
+     * @brief Reboots system, all registers are set to default values
+     * 
+     * @param i2c Reference to the I2C interface
+     * 
+     * @return void
+     */
+    void softReset(mbed::I2C &i2c)
+    {
+        char cmd = SOFT_RESET;
+        write(i2c, &cmd, 1);
+        wait_us(15000);
+    }
+
+    /**
+     * @brief Read the value of the user register
+     * 
+     * @param i2c Reference to the I2C interface
+     * @param settings Current settings of the device
+
+     * @return void
+     */
+    void readUserSettings(mbed::I2C &i2c, char * settings)
+    {
+        read(i2c, READ_USER_REG, settings, 1);
+    }
+
+    /**
+     * @brief Read the value of the user register
+     * 
+     * @param i2c Reference to the I2C interface
+     * @param settings Resolution code for the temperature and relative humidity measurement
+     
+     * @return void
+     */
+    void writeResolution(mbed::I2C &i2c, int set)
+    {
+        char settings;
+        readUserSettings(i2c, &settings);
+
+        char resolution_bits = 0;
+        switch (set) {
+            case MODE0:
+                //RH = 12bits
+                //T  = 14bits
+                resolution_bits = 0x00;  
+                break;
+            case MODE1:
+                //RH = 8bits
+                //T  = 12bits
+                resolution_bits = 0x01;
+                break;
+            case MODE2:
+                //RH = 10bits
+                //T  = 13bits
+                resolution_bits = 0x80;
+                break;
+            case MODE3:
+                //RH = 11bits
+                //T  = 11bits
+                resolution_bits = 0x81;
+                break;
+            default:
+                printf("Invalid resolution setting");
+                return;
+        }
+
+        char update = (settings & ~CHANGE_RESOLUTION_MASK) | (resolution_bits & CHANGE_RESOLUTION_MASK);
+        char data[2] = {WRITE_USER_REG, update};
+        write(i2c, data, 2);
+    }
+
 }

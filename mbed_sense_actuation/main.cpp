@@ -37,6 +37,16 @@ int main()
         printf("The relative humidity is %d.%02d%%\n", whole, fraction);
         
         ThisThread::sleep_for(1000ms);
+
+        //Change Resolution
+        char settings;
+        SHT::readUserSettings(i2c_handle, &settings);
+        printf("The current user settings: %X \n", static_cast<uint8_t>(settings));
+        SHT::writeResolution(i2c_handle, 3);
+        SHT::readUserSettings(i2c_handle, &settings);
+        printf("The current user settings: %X \n", static_cast<uint8_t>(settings));
+        SHT::softReset(i2c_handle);
+
     }
 }
 
