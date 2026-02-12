@@ -115,32 +115,7 @@ namespace SHT{
             status = i2c.read(SHT20_ADDRESS_8B, data, 2);
         } while (status != 0);
 
-    return 0;
-        /*
-        i2c.stop();
-        
-        // 2. Poll until sensor ACKs read
-        int ack;
-        do {
-            i2c.start();
-            ack = i2c.write(SHT20_ADDRESS_8B | 1); // send a "read" command
-            if(ack == 0){ //if NACK was recieved, send a stop bit
-                i2c.stop();
-            }
-            else if (ack == 2) //if Timeout, send a stop bit
-            {
-                i2c.stop();
-            }
-        } while(ack != 1); // while ack is not 'ACK'
-
-        // 3. Read data
-        data[0] = static_cast<char>(i2c.read(1));
-        data[1] = static_cast<char>(i2c.read(0));
-        i2c.stop();
-
-    */
         return 0;
-
     }
 
     /**
@@ -235,32 +210,6 @@ namespace SHT{
         } while (status != 0);
 
         return 0;
-
-        /*
-        i2c.stop();
-
-        // 2. Poll until sensor ACKs read
-        int ack;
-        do {
-            i2c.start();
-            ack = i2c.write(SHT20_ADDRESS_8B | 1); // send a "read" command
-            if(ack == 0){ //if NACK was recieved, send a stop bit
-                i2c.stop();
-            }
-            else if (ack == 2) //if Timeout, send a stop bit
-            {
-                i2c.stop();
-            }
-        } while(ack != 1); // while ack is not 'ACK'
-
-        // 3. Read data
-        data[0] = static_cast<char>(i2c.read(1));
-        data[1] = static_cast<char>(i2c.read(0));
-        i2c.stop();
-
-        return 0;
-        */
-
     }
 
     /**
