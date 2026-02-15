@@ -36,7 +36,7 @@ int main()
         fpSplit(rh, &whole, &fraction);
         printf("The relative humidity is %d.%02d%%\n", whole, fraction);
         
-        ThisThread::sleep_for(1000ms);
+        
 
         //Change Resolution
         char settings;
@@ -45,7 +45,7 @@ int main()
         SHT::writeResolution(i2c_handle, 3);
         SHT::readUserSettings(i2c_handle, &settings);
         printf("The current user settings: %X \n", static_cast<uint8_t>(settings));
-        SHT::softReset(i2c_handle);
+        //SHT::softReset(i2c_handle);
 
         //Battery at end of life
         bool life = SHT::batterLevel(i2c_handle);
@@ -54,6 +54,14 @@ int main()
         else
             printf("Battery is above 2.5V\n");
 
+        SHT::enableOnChipHeater(i2c_handle);
+
+        SHT::readUserSettings(i2c_handle, &settings);
+        printf("The current user settings: %X \n", static_cast<uint8_t>(settings));
+        
+         
+        
+        ThisThread::sleep_for(2000ms);
     }
 }
 

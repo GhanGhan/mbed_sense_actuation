@@ -154,7 +154,7 @@ namespace SHT{
      * 
      * @return Status of the read operation (0 for success, non-zero for error)
      */
-    float readHumidity_Hold(mbed::I2C &i2c, char* data)
+    int readHumidity_Hold(mbed::I2C &i2c, char* data)
     {
         int status = SHT::read(i2c, SHT::TRIG_RH_MEAS_HOLD, data, 2);
 
@@ -194,7 +194,7 @@ namespace SHT{
      * 
      * @return Status of the read operation (0 for success, non-zero for error)
      */
-    float readHumidity_NoHold(mbed::I2C &i2c, char* data)
+    int readHumidity_NoHold(mbed::I2C &i2c, char* data)
     {
         // 1. Trigger measurement
 
@@ -209,7 +209,7 @@ namespace SHT{
             status = i2c.read(SHT20_ADDRESS_8B, data, 2);
         } while (status != 0);
 
-        return 0;
+        return status;
     }
 
     /**
@@ -235,7 +235,7 @@ namespace SHT{
         return RHF;
     }
 
-///------------------------------------------------------------------------------
+//---------- SYSTEM RESET AND USER REGISTER FUNCTIONS ----------
 
     /**
      * @brief Reboots system, all registers are set to default values
@@ -309,6 +309,13 @@ namespace SHT{
         write(i2c, data, 2);
     }
 
+    /**
+     * @brief Checks the battery level (or general power source) of the SHT20 sensor
+     * 
+     * @param i2c Reference to the I2C interface
+     * 
+     * @return true if voltage < 2.25V, false if voltage > 2.25V
+     */
     bool batterLevel(mbed::I2C &i2c) {
         char settings;
         readUserSettings(i2c, &settings);
@@ -324,4 +331,35 @@ namespace SHT{
 
     }
 
+    /**
+     * @brief Enables the on-chip heater of the SHT20 sensor
+     * 
+     * @param i2c Reference to the I2C interface
+     * 
+     * @return void
+     */
+    void enableOnChipHeater(mbed::I2C &i2c) {
+        char settings;
+        readUserSettings(i2c, &settings);
+        char enable = 0x2;
+        char update = (settings & ~HEATER_MASK) | (enable & HEATER_MASK);
+        char data[2] = {WRITE_USER_REG, update};
+        write(i2c, data, 2);
+    }
+
+    /**
+     * @brief Disables the on-chip heater of the SHT20 sensor
+     * 
+     * @param i2c Reference to the I2C interface
+     * 
+     * @return void
+     */
+    void disableOnChipHeater(mbed::I2C &i2c) {
+        char settings;
+        readUserSettings(i2c, &settings);
+        char enable = 0x0;
+        char update = (settings & ~HEATER_MASK) | (enable & HEATER_MASK);
+        char data[2] = {WRITE_USER_REG, update};
+        write(i2c, data, 2);
+    }
 }
